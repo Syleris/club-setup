@@ -34,7 +34,7 @@
     "createStartMenuShortcut": true,
     "runAfterFinish": true,
     "deleteAppDataOnUninstall": false,
-    "artifactName": "Club_Setup_Installer_${version}.${ext}"
+    "artifactName": "Club_Setup_Installer.${ext}"
   },
   "electronFuses": {
     "runAsNode": false,

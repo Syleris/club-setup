@@ -22,7 +22,7 @@ jobs:
         run: npx electron-builder --win --x64 -c builder.json --publish never
       - name: Install it
         run: |
-          $i = Get-Item dist\Club_Setup_Installer_*.exe
+          $i = Get-Item dist\Club_Setup_Installer.exe
           Start-Process $i.FullName -ArgumentList '/S' -Wait
           $exe = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'Club Setup.exe' | Select-Object -First 1
           if (-not $exe) { throw 'The app was not installed' }
@@ -47,7 +47,7 @@ jobs:
         env: {GH_TOKEN: '${{ github.token }}'}
         run: |
           $v = (Get-Content app\package.json | ConvertFrom-Json).version
-          $f = (Get-Item dist\Club_Setup_Installer_*.exe).FullName
+          $f = (Get-Item dist\Club_Setup_Installer.exe).FullName
           gh release view "app-v$v" 2>$null
-          if ($LASTEXITCODE -eq 0) { gh release upload "app-v$v" $f --clobber } else { gh release create "app-v$v" $f --title "Club Setup for Windows $v" --notes "Download the .exe file and run it. Windows may say it protected your PC, because the app is not signed. Choose More info, then Run anyway." }
+          if ($LASTEXITCODE -eq 0) { gh release upload "app-v$v" $f --clobber } else { gh release create "app-v$v" $f --title "Club Setup for Windows $v" --notes "Download **Club_Setup_Installer.exe** below and run it. Step by step instructions: https://github.com/Syleris/club-setup#install-on-windows" }
           exit $LASTEXITCODE
