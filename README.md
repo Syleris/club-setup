@@ -7,7 +7,9 @@ Two DJ players and a four channel mixer that run in a browser or as a Windows ap
 - **Windows 11:** [download the installer](https://github.com/Syleris/club-setup/releases/latest/download/Club_Setup_Installer.exe) (about 110 MB), then follow the steps below.
 - **iPad, Mac or any browser:** open https://syleris.github.io/club-setup/
 
-Music files stay on your own device. Nothing is uploaded.
+Music files stay on your own device. Nothing is uploaded. Tracks you add are kept in the app's own storage, so your library, cue points, playlists and recordings are there next time.
+
+**USB DJ controllers** work in the Windows app and in Chrome or Edge on a computer. Press **Controller**, choose **Set up controls**, click a control on the screen, then move the matching one on your controller. If you installed the Windows app before v0.09, run the newest installer once to turn this on.
 
 ## Install on Windows
 

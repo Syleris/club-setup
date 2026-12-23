@@ -1,6 +1,6 @@
 {
-  "version": "0.08",
-  "file": "decks/dj_club_setup_alpha_v0.08.html",
-  "sha256": "ca5811c3ba45f29163687be217732a4e5591dfc43860200371d798cdc7cdbe91",
-  "notes": "Tap the version number beside the name to see what changed."
+  "version": "0.09",
+  "file": "decks/dj_club_setup_alpha_v0.09.html",
+  "sha256": "13c28bbd7dc2b24ad98711033bcc822aee1da1d440f9429296f7d5cbe8b00f6c",
+  "notes": "Your music library is remembered between sessions. New: playlists, recordings that wait until you delete them, a set history you can copy, undo for deleted cues, USB controller support and bigger controls on laptops. Fixed: cue points could vanish once you had more than 400 tracks. USB controllers also need the newest Windows installer."
 }

@@ -47,7 +47,7 @@ app.whenReady().then(async()=>{
   decks=new Decks(path.join(app.getPath('userData'),'decks'),path.join(__dirname,'deck.html'));
   protocol.handle('app',q=>{ const u=new URL(q.url); if(u.hostname!=='club'||u.pathname!=='/')return new Response('',{status:404}); return new Response(fs.readFileSync(decks.active().file),{headers:{'content-type':'text/html; charset=utf-8','content-security-policy':CSP,'cache-control':'no-store'}}); });
   session.defaultSession.setSpellCheckerEnabled(false);
-  const mine=u=>String(u||'').startsWith('app://club'),may=new Set(['media','speaker-selection','fullscreen']);
+  const mine=u=>String(u||'').startsWith('app://club'),may=new Set(['media','speaker-selection','fullscreen','midi','midiSysex','clipboard-sanitized-write']);
   session.defaultSession.setPermissionRequestHandler((w,p,cb,d)=>cb(may.has(p)&&mine(d.requestingUrl)&&!(d.mediaTypes||[]).includes('video')));
   session.defaultSession.setPermissionCheckHandler((w,p,o)=>may.has(p)&&mine(o));
   session.defaultSession.on('will-download',(e,item)=>{ item.setSaveDialogOptions({defaultPath:path.join(app.getPath('music'),item.getFilename()),filters:[{name:'WAV audio',extensions:['wav']}]}); });
