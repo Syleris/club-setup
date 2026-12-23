@@ -1,5 +1,6 @@
 # Builds the Windows installer, installs it on a clean Windows machine, checks that it runs
-# and can update itself, and only then puts it on the Releases page.
+# and can update itself. It goes on the Releases page only when someone presses Run workflow.
+# The app version follows the deck it ships with: deck v0.08 is app 0.0.8.
 name: Windows app
 on:
   workflow_dispatch:
@@ -20,7 +21,14 @@ jobs:
       - run: npm install --no-audit --no-fund
       - name: Build installer
         run: npx electron-builder --win --x64 -c builder.json --publish never
-      - name: Install it
+      - name: Install the version people have now
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          gh release download --pattern 'Club_Setup_Installer.exe' --dir old 2>$null
+          if ($LASTEXITCODE -ne 0) { 'No earlier release'; exit 0 }
+          Start-Process (Get-Item old\Club_Setup_Installer.exe).FullName -ArgumentList '/S' -Wait
+          Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object DisplayName -like 'Club Setup*' | ForEach-Object { "BEFORE $($_.DisplayName) $($_.DisplayVersion)" }
+      - name: Install the new one over it
         run: |
           $i = Get-Item dist\Club_Setup_Installer.exe
           Start-Process $i.FullName -ArgumentList '/S' -Wait
@@ -28,6 +36,10 @@ jobs:
           if (-not $exe) { throw 'The app was not installed' }
           "Installed to $($exe.FullName)"
           "Desktop shortcut: $(Test-Path ([Environment]::GetFolderPath('Desktop') + '\Club Setup.lnk'))"
+          $a = @(Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object DisplayName -like 'Club Setup*')
+          $a | ForEach-Object { "AFTER $($_.DisplayName) $($_.DisplayVersion)" }
+          $want = (Get-Content app\package.json | ConvertFrom-Json).version
+          if ($a.Count -ne 1 -or $a[0].DisplayVersion -ne $want) { throw 'The old version was not replaced properly' }
           "EXE=$($exe.FullName)" >> $env:GITHUB_ENV
       - name: Run it and take an update
         run: |
@@ -44,10 +56,11 @@ jobs:
         uses: actions/upload-artifact@v4
         with: {name: screenshots, path: windows-app/shots, if-no-files-found: ignore}
       - name: Put it on the Releases page
+        if: github.event_name == 'workflow_dispatch'
         env: {GH_TOKEN: '${{ github.token }}'}
         run: |
-          $v = (Get-Content app\package.json | ConvertFrom-Json).version
+          $v = [regex]::Match((Get-Content app\deck.html -Raw), 'alpha v([\d.]+)</small>').Groups[1].Value
           $f = (Get-Item dist\Club_Setup_Installer.exe).FullName
-          gh release view "app-v$v" 2>$null
-          if ($LASTEXITCODE -eq 0) { gh release upload "app-v$v" $f --clobber } else { gh release create "app-v$v" $f --title "Club Setup for Windows $v" --notes "Download **Club_Setup_Installer.exe** below and run it. Step by step instructions: https://github.com/Syleris/club-setup#install-on-windows" }
+          gh release view "alpha-v$v" 2>$null
+          if ($LASTEXITCODE -eq 0) { gh release upload "alpha-v$v" $f --clobber } else { gh release create "alpha-v$v" $f --latest --title "Club Setup for Windows, alpha v$v" --notes "Download **Club_Setup_Installer.exe** below and run it. Step by step instructions: https://github.com/Syleris/club-setup#install-on-windows" }
           exit $LASTEXITCODE

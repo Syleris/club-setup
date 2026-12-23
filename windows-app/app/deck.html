@@ -26,6 +26,7 @@ button{touch-action:manipulation;cursor:pointer}
 .bar{display:flex;align-items:center;gap:6px;height:46px;max-width:var(--rigw,1400px);margin:0 auto;padding-top:env(safe-area-inset-top,0px);box-sizing:content-box}
 .bar h1{font-size:19px;font-weight:600;margin:0 auto 0 2px;white-space:nowrap}
 .bar h1 small{font-size:13px;font-weight:500;color:#b9bdc3;margin-left:7px}
+.bar h1 small{cursor:pointer;text-decoration:underline;text-underline-offset:3px}.cl2{list-style:none;margin:0;padding:0}.cl2 li{padding:10px 0;border-top:1px solid #3c3d42}.cl2 b{font-weight:700;margin-right:6px}
 .bar button,.dlg button,.foot button,.foot a.btn{height:34px;padding:0 13px;border-radius:5px;border:1px solid #55565c;background:#34353a;font-size:15px;white-space:nowrap}
 .bar button:hover,.dlg button:hover{border-color:#8d9096}
 .bar button.on{background:#e9ebee;color:#111;border-color:#e9ebee}
@@ -227,7 +228,7 @@ body.one .bar{flex-wrap:nowrap;overflow-x:auto}body.one .bar h1{display:none}bod
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 <header class="bar">
-  <h1>Club setup<small>alpha v0.07</small></h1>
+  <h1>Club setup<small>alpha v0.08</small></h1>
   <button id="demo">Load demo set</button>
   <button id="phones">Headphones: off</button>
   <button id="rec">Record</button>
@@ -238,6 +239,7 @@ body.one .bar{flex-wrap:nowrap;overflow-x:auto}body.one .bar h1{display:none}bod
 <main class="rig" id="rig"><section class="gear cdj show" id="k0"></section><section class="gear djm" id="mx"></section><section class="gear cdj" id="k1"></section></main>
 <footer class="foot">
   <details><summary>Changelog</summary><ul>
+    <li><b>v0.08</b> Tap the version number beside the name to see what changed.</li>
     <li><b>v0.07</b> The Windows app now checks online for new versions and offers to install them. The browser version is unchanged.</li>
     <li><b>v0.06</b> Player panel rearranged to match where the controls sit on a real club player, checked against the published control lists. <b>Moved:</b> SLIP and QUANTIZE beside the screen, loop buttons across the top left, BEAT JUMP and the direction lever down the left side above CUE and PLAY, sync and tempo down the right side with TEMPO RESET at the bottom, player number, key and MT on the bottom line of the screen. <b>New:</b> MEMORY, DELETE and CUE / LOOP CALL for saved points, TRACK SEARCH and SEARCH, a three way SLIP REV, FWD, REV lever, rotary selector with BACK, TAG TRACK, TRACK FILTER and SHORTCUT, a SOURCE, BROWSE, TAG LIST, HISTORY, SEARCH and MENU row, jog feel, loop in and out adjust with the jog, half and double on the 4 and 8 beat buttons, instant doubles by holding BEAT SYNC, and slip, sync, vinyl and master lights in the jog display. Beat loop, slip loop, beat jump and key shift moved onto the screen, as on the hardware. <b>Mixer:</b> HELIX and TRIPLET FILTER bring Beat FX to 14, effects can go on either side of the crossfader, and COLOR has a CENTER LOCK.</li>
     <li><b>v0.05</b> Rebuilt from the ground up around a new audio engine. <b>New sound engine:</b> MASTER TEMPO now holds the key while you change speed, the jog wheel really scratches, loops wrap without a click, and BEAT SYNC locks the beats together as well as the tempo. <b>Headphone cue is back:</b> earlier notes said a browser could not do this, and that was wrong. A split cable works everywhere including iPad, and Chrome on a computer can use a second sound output. <b>Automatic BPM is back too</b>, along with beat grid and key, on a new detector that reads the whole track. It replaces the one that called a 128 track 127. Every value can be tapped, typed, halved, doubled or nudged. <b>Layout:</b> redrawn to follow the real panels, with CUE and PLAY at lower left, eight lettered hot cues under the screen, a full size jog, Sound Color FX on the left of the mixer and Beat FX on the right. <b>Also new:</b> three band waveforms, stacked waveforms, phase meter, key matching, KEY SYNC and key shift, saved loops on hot cues, beat loop, slip loop and beat jump pads, per player slip, EQ or isolator, 12 Beat FX, real NOISE, SPACE, SWEEP and DUB ECHO, frequency bands for Beat FX, fader and crossfader curves, channels 3 and 4 that follow the beat, WAV recording, a shared track library with search and sorting, cues and grids that are remembered per track, built in demo tracks, a shortcuts panel up top, and true multi touch with an iPad layout for both ways round.</li>
@@ -1339,6 +1341,7 @@ function secondOff(){ if(A.second){A.second.a.pause();try{A.node.disconnect(A.se
 $('#phones').onclick=phones;
 function shortcuts(){ const r=(k,t)=>'<div><span>'+t+'</span><span>'+k.split(' ').map(x=>'<kbd>'+x+'</kbd>').join(' ')+'</span></div>'; dlg('<h2>Keyboard shortcuts</h2><p>Keys control player 1. Hold <kbd>Shift</kbd> for player 2.</p><div class="keys">'+[['Space','Play and pause'],['C','Cue, hold to preview'],['S','Beat sync'],['1-8','Hot cues A to H'],['I','Loop in'],['O','Loop out'],['L','4 beat loop, again to exit'],['- =','Loop half, double'],['[ ]','Beat jump'],['← →','Nudge, hold'],['↑ ↓','Tempo'],['R','Slip reverse, hold'],['P','Slip'],['N','Memory'],['; \'','Call memory back, ahead'],['Q','Quantize'],['K','Master tempo'],['V','Vinyl mode'],['T','Tap tempo'],['G','Beat one here'],['Z','Zoom'],['B','Browse'],['H','Headphone cue'],['M','Make tempo master'],[', .','Crossfader left, right'],['F','Beat FX on and off'],['?','This list'],['Esc','Close']].map(x=>r(x[0],x[1])).join('')+'</div><p style="margin-top:14px">Knobs and faders: scroll to adjust, double click to reset, hold Shift while dragging a knob for fine moves.</p>'); }
 $('#keysb').onclick=shortcuts;
+{ const v=$('.bar h1 small'); v.tabIndex=0; v.setAttribute('role','button'); v.setAttribute('data-tip','Version|See what changed.'); const go=()=>dlg('<h2>What changed</h2><ul class="cl2">'+$('.foot ul').innerHTML+'</ul>'); v.onclick=go; v.onkeydown=e=>{if(e.key==='Enter')go();}; }
 $('#demo').onclick=()=>{ wake(); const b=$('#demo'); if(D.some(d=>d.play)){toast('Stop the players first, then load the demo set.');return;} b.disabled=true; load(0,DT[0]);load(1,DT[1]);load(2,DT[2]);load(3,DT[3]).then(()=>{b.disabled=false;toast('Demo set loaded. Press play on player 1, then BEAT SYNC and play on player 2.');}); };
 
 /* ================= tips ================= */

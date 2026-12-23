@@ -2,6 +2,8 @@
 
 Two DJ players and a four channel mixer that run in a browser or as a Windows app.
 
+**This is an alpha.** It works, but expect rough edges and changes.
+
 - **Windows 11:** [download the installer](https://github.com/Syleris/club-setup/releases/latest/download/Club_Setup_Installer.exe) (about 110 MB), then follow the steps below.
 - **iPad, Mac or any browser:** open https://syleris.github.io/club-setup/
 
