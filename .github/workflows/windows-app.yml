@@ -1,0 +1,53 @@
+# Builds the Windows installer, installs it on a clean Windows machine, checks that it runs
+# and can update itself, and only then puts it on the Releases page.
+name: Windows app
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['windows-app/**', '.github/workflows/windows-app.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults: {run: {working-directory: windows-app, shell: pwsh}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm install --no-audit --no-fund
+      - name: Build installer
+        run: npx electron-builder --win --x64 -c builder.json --publish never
+      - name: Install it
+        run: |
+          $i = Get-Item dist\Club_Setup_Installer_*.exe
+          Start-Process $i.FullName -ArgumentList '/S' -Wait
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'Club Setup.exe' | Select-Object -First 1
+          if (-not $exe) { throw 'The app was not installed' }
+          "Installed to $($exe.FullName)"
+          "Desktop shortcut: $(Test-Path ([Environment]::GetFolderPath('Desktop') + '\Club Setup.lnk'))"
+          "EXE=$($exe.FullName)" >> $env:GITHUB_ENV
+      - name: Run it and take an update
+        run: |
+          New-Item -ItemType Directory -Force shots | Out-Null
+          $v = [regex]::Match((Get-Content app\deck.html -Raw), 'alpha v([\d.]+)</small>').Groups[1].Value
+          node test/check.js "$env:EXE" $v (Resolve-Path shots).Path
+      - name: Uninstall it
+        run: |
+          $u = Join-Path (Split-Path $env:EXE) 'Uninstall Club Setup.exe'
+          Start-Process $u -ArgumentList '/S' -Wait; Start-Sleep 8
+          if (Test-Path $env:EXE) { throw 'The uninstaller left the app behind' }
+          'Uninstalled cleanly'
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: screenshots, path: windows-app/shots, if-no-files-found: ignore}
+      - name: Put it on the Releases page
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          $v = (Get-Content app\package.json | ConvertFrom-Json).version
+          $f = (Get-Item dist\Club_Setup_Installer_*.exe).FullName
+          gh release view "app-v$v" 2>$null
+          if ($LASTEXITCODE -eq 0) { gh release upload "app-v$v" $f --clobber } else { gh release create "app-v$v" $f --title "Club Setup for Windows $v" --notes "Download the .exe file and run it. Windows may say it protected your PC, because the app is not signed. Choose More info, then Run anyway." }
+          exit $LASTEXITCODE

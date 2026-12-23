@@ -1,0 +1,46 @@
+{
+  "appId": "local.clubsetup.app",
+  "productName": "Club Setup",
+  "electronVersion": "45.8.2",
+  "directories": {
+    "app": "app",
+    "output": "dist",
+    "buildResources": "build"
+  },
+  "files": [
+    "**/*"
+  ],
+  "asar": true,
+  "electronLanguages": [
+    "en-US"
+  ],
+  "compression": "maximum",
+  "npmRebuild": false,
+  "win": {
+    "target": [
+      {
+        "target": "nsis",
+        "arch": [
+          "x64"
+        ]
+      }
+    ],
+    "icon": "build/icon.ico"
+  },
+  "nsis": {
+    "oneClick": true,
+    "perMachine": false,
+    "createDesktopShortcut": "always",
+    "createStartMenuShortcut": true,
+    "runAfterFinish": true,
+    "deleteAppDataOnUninstall": false,
+    "artifactName": "Club_Setup_Installer_${version}.${ext}"
+  },
+  "electronFuses": {
+    "runAsNode": false,
+    "enableNodeOptionsEnvironmentVariable": false,
+    "enableNodeCliInspectArguments": false,
+    "onlyLoadAppFromAsar": true
+  },
+  "publish": null
+}

@@ -1,0 +1,8 @@
+{
+  "name": "club-setup-build",
+  "private": true,
+  "devDependencies": {
+    "electron-builder": "26.18.0",
+    "playwright-core": "1.56.0"
+  }
+}
